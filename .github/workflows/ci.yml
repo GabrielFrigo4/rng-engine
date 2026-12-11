@@ -42,8 +42,14 @@ jobs:
 
             - name: Install Shell & Lua Interpreters
               run: |
-                  sudo apt-get update
-                  sudo apt-get install -y zsh fish lua5.4
+                  sudo apt-get update || true
+                  if ! apt-cache show zsh > "/dev/null" 2>&1; then
+                    sudo add-apt-repository -y universe || true
+                    sudo apt-get update || true
+                  fi
+                  for pkg in zsh fish lua5.4; do
+                    sudo apt-get install -y --no-install-recommends "$pkg" || true
+                  done
 
             - name: Check Whitespace & Conflict Markers
               run: |
@@ -306,11 +312,11 @@ jobs:
             - name: Setup Node.js & Prettier
               uses: actions/setup-node@v7
               with:
-                  node-version: "22"
+                  node-version: "lts/*"
 
             - name: Validate Formatting (Prettier)
               run: |
-                  npm install -g prettier@3.9.6
+                  npm install -g prettier
                   python3 -c '
                   import os, subprocess, sys
                   out = subprocess.check_output(["git", "-c", "core.quotePath=false", "ls-files", "-z"]).split(b"\0")

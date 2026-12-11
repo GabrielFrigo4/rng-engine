@@ -4,7 +4,7 @@
 
 ---
 
-## 📊 Status do Projeto
+## 📊 Matriz de Maturidade
 
 | Área                    |    Status    | Cobertura / Estado                                 |
 | :---------------------- | :----------: | :------------------------------------------------- |
@@ -15,7 +15,7 @@
 
 ---
 
-## 🎯 Backlog & Próximas Frentes
+## 📌 Backlog & Próximas Evoluções
 
 _Nenhuma tarefa pendente no momento._
 

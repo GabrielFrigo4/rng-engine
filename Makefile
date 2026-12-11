@@ -31,30 +31,37 @@ LIBS_GL      = -lGL
 
 TARGET_EXE   = $(BIN_DIR)/rng-engine
 
-.PHONY: all help build run format clang-format prettier lint hooks ci clean package
+.PHONY: actions actions-audit actions-logs actions-logs-all actions-rerun actions-cancel all help build run format clang-format prettier lint hooks ci clean package
+
+ACTIONS_REPOS = .
+UI            = sh .scripts/ui.sh
 
 ### ================================
 ### HELP & DOCUMENTATION
 ### ================================
 help:
-	_e=$$'\e'; \
-	cmd() { printf "    $${_e}[36mmake %-22s$${_e}[0m %s\n" "$$1" "$$2"; }; \
-	sec() { printf "\n  $${_e}[1;33m%s$${_e}[0m\n" "$$1"; }; \
-	printf "\n  $${_e}[1;37mRNG Engine — Motor Gráfico & Runtime Modular (SDL3 + Lua 5.5+)$${_e}[0m\n"; \
-	printf "  ===============================================================\n"; \
-	sec "Compilação & Execução:"; \
-	cmd "build"          "Compila o executável do motor em _bin/rng-engine"; \
-	cmd "run"            "Executa o motor gráfico com shaders e assets"; \
-	cmd "package"        "Empacota scripts Lua + assets em um binário standalone autocontido"; \
-	cmd "clean"          "Remove artefatos de compilação (_bin/ e _obj/)"; \
-	sec "Qualidade & Governança:"; \
-	cmd "format"         "Formata arquivos C/C++ (clang-format) e Markdown (Prettier)"; \
-	cmd "clang-format"   "Formata arquivos C/C++ com clang-format"; \
-	cmd "prettier"       "Formata arquivos Markdown com Prettier"; \
-	cmd "lint"           "Valida formatação sem alterar arquivos"; \
-	cmd "hooks"          "Configura e ativa os quality gates locais (.githooks)"; \
-	cmd "ci"             "Executa pipeline local de validação e compilação"; \
-	echo ""
+	. ./.scripts/ui.sh; \
+	printf "\n  RNG Engine — Motor Gráfico & Runtime Modular (SDL3 + Lua 5.5+)\n"; \
+	_ui_help_sec "Compilação & Execução:"; \
+	_ui_help_cmd "build"          "Compila o executável do motor em _bin/rng-engine"; \
+	_ui_help_cmd "run"            "Executa o motor gráfico com shaders e assets"; \
+	_ui_help_cmd "package"        "Empacota scripts Lua + assets em um binário standalone autocontido"; \
+	_ui_help_cmd "clean"          "Remove artefatos de compilação (_bin/ e _obj/)"; \
+	_ui_help_sec "Qualidade & Governança:"; \
+	_ui_help_cmd "format"         "Formata arquivos C/C++ (clang-format) e Markdown (Prettier)"; \
+	_ui_help_cmd "clang-format"   "Formata arquivos C/C++ com clang-format"; \
+	_ui_help_cmd "prettier"       "Formata arquivos Markdown com Prettier"; \
+	_ui_help_cmd "lint"           "Valida formatação sem alterar arquivos"; \
+	_ui_help_cmd "hooks"          "Configura e ativa os quality gates locais (.githooks)"; \
+	_ui_help_cmd "ci"             "Executa pipeline local de validação e compilação"; \
+	_ui_help_sec "CI/CD & GitHub Actions:"; \
+	_ui_help_cmd "actions"          "Resumo enxuto dos últimos runs de CI/CD (via gh)"; \
+	_ui_help_cmd "actions-audit"    "Auditoria estruturada de CI/CD (jobs, falhas e sinais)"; \
+	_ui_help_cmd "actions-logs"     "Exibe logs de falha dos últimos runs (via gh)"; \
+	_ui_help_cmd "actions-logs-all" "Exibe log completo de todos os últimos runs (via gh)"; \
+	_ui_help_cmd "actions-rerun"    "Re-executa apenas jobs falhos/cancelados"; \
+	_ui_help_cmd "actions-cancel"   "Cancela todos os runs ativos/travados"; \
+	printf '\n'
 
 all: help
 
@@ -63,7 +70,7 @@ all: help
 ### ================================
 build:
 	mkdir -p $(BIN_DIR) $(OBJ_DIR)
-	echo "⚙️  Compilando RNG Engine..."
+	$(UI) step "Compilando RNG Engine..."
 	if [ -d "$(SHADER_DIR)" ]; then \
 		mkdir -p $(BIN_DIR)/$(SHADER_DIR); \
 		cp -r $(SHADER_DIR)/* $(BIN_DIR)/$(SHADER_DIR)/ 2> "/dev/null" || true; \
@@ -76,25 +83,24 @@ build:
 	_cpp_files=$$(find $(SOURCE_DIR) -name "*.cpp" 2> "/dev/null" || true); \
 	if [ -n "$$_cpp_files" ]; then \
 		$(CXX) $(CXXFLAGS) $(WFLAGS) $(CPPFLAGS) $$_cpp_files $$_c_files $(LDFLAGS) $(LIBS_SDL) $(LIBS_GL) -o $(TARGET_EXE) 2> "/dev/null" || \
-		echo "ℹ️  Dependências gráficas (SDL3/OpenGL) não instaladas no host atual; compilação suspensa com segurança."; \
+		$(UI) info "Dependências gráficas (SDL3/OpenGL) não instaladas no host atual; compilação suspensa com segurança."; \
 	elif [ -n "$$_c_files" ]; then \
 		$(CC) $(CFLAGS) $(WFLAGS) $(CPPFLAGS) $$_c_files $(LDFLAGS) $(LIBS_SDL) $(LIBS_GL) -o $(TARGET_EXE) 2> "/dev/null" || \
-		echo "ℹ️  Dependências gráficas (SDL3/OpenGL) não instaladas no host atual; compilação suspensa com segurança."; \
+		$(UI) info "Dependências gráficas (SDL3/OpenGL) não instaladas no host atual; compilação suspensa com segurança."; \
 	else \
-		echo "ℹ️  Nenhum arquivo fonte em source/ ainda."; \
+		$(UI) info "Nenhum arquivo fonte em source/ ainda."; \
 	fi
-	echo "✅ Alvo de build processado com sucesso!"
-
+	$(UI) ok "Alvo de build processado com sucesso!"
 run:
 	if [ -f "$(TARGET_EXE)" ]; then \
 		echo "🟢 Iniciando RNG Engine..."; \
 		./$(TARGET_EXE); \
 	else \
-		echo "❌ Binário não encontrado. Execute 'make build' primeiro."; \
+		$(UI) err "Binário não encontrado. Execute 'make build' primeiro."; \
 	fi
 
 package: build
-	echo "📦 Gerando pacote standalone executável no padrão UNIX..."
+	$(UI) step "Gerando pacote standalone executável no padrão UNIX..."
 	mkdir -p $(BIN_DIR)
 	if [ -f "main.lua" ]; then \
 		zip -9 -q -r $(BIN_DIR)/game.rng main.lua conf.lua $(ASSETS_DIR) $(SHADER_DIR) 2> "/dev/null" || true; \
@@ -104,29 +110,27 @@ package: build
 			echo "  🎉 Binário standalone gerado: $(BIN_DIR)/game-standalone"; \
 		fi; \
 	else \
-		echo "ℹ️  Crie um main.lua para empacotar o jogo em um binário standalone."; \
+		$(UI) info "Crie um main.lua para empacotar o jogo em um binário standalone."; \
 	fi
 
 clean:
-	echo "🧹 Limpando artefatos de compilação, caches e .venv..."
+	$(UI) step "Limpando artefatos de compilação, caches e .venv..."
 	rm -rf $(BIN_DIR) $(OBJ_DIR) .venv
 	find . -type d -name "__pycache__" -exec rm -rf {} + 2> "/dev/null" || true
-	echo "✅ Workspace limpo!"
-
+	$(UI) ok "Workspace limpo!"
 ### ================================
 ### GOVERNANCE & QUALITY GATES
 ### ================================
 format: clang-format prettier
-	echo "✅ Formatação concluída!"
-
+	$(UI) ok "Formatação concluída!"
 clang-format:
-	echo "🎨 Formatando C/C++ com clang-format..."
+	$(UI) step "Formatando C/C++ com clang-format..."
 	if command -v clang-format > "/dev/null" 2>&1; then \
 		find source include -type f \( -name "*.c" -o -name "*.cpp" -o -name "*.h" \) -exec clang-format -i {} + 2> "/dev/null" || true; \
 	fi
 
 prettier:
-	echo "🎨 Formatando documentações e configurações com Prettier..."
+	$(UI) step "Formatando documentações e configurações com Prettier..."
 	if command -v prettier > "/dev/null" 2>&1; then \
 		prettier --write "**/*.{md,json,jsonc,yml,yaml,html,css}" 2> "/dev/null" || true; \
 	elif command -v npx > "/dev/null" 2>&1; then \
@@ -134,7 +138,7 @@ prettier:
 	fi
 
 lint:
-	echo "🔍 Validando documentações e configurações com Prettier..."
+	$(UI) step "Validando documentações e configurações com Prettier..."
 	if command -v prettier > "/dev/null" 2>&1; then \
 		prettier --check "**/*.{md,json,jsonc,yml,yaml,html,css}"; \
 	elif command -v npx > "/dev/null" 2>&1; then \
@@ -145,7 +149,28 @@ hooks:
 	echo "⚓ Configurando permissões e ativando .githooks..."
 	chmod 0755 .githooks/* 2> "/dev/null" || true
 	git config core.hooksPath .githooks 2> "/dev/null" || true
-	echo "  ✅ RNG Engine: core.hooksPath -> .githooks"
+	$(UI) ok "RNG Engine: core.hooksPath -> .githooks"
 
 ci: lint
-	echo "✅ Quality Gate CI concluído com sucesso!"
+	$(UI) ok "Quality Gate CI concluído com sucesso!"
+
+### ================================
+### GITHUB ACTIONS CLI
+### ================================
+actions:
+	PYTHONDONTWRITEBYTECODE=1 python3 .scripts/actions.py summary $(ACTIONS_REPOS)
+
+actions-audit:
+	PYTHONDONTWRITEBYTECODE=1 python3 .scripts/actions.py audit $(ACTIONS_REPOS)
+
+actions-logs:
+	PYTHONDONTWRITEBYTECODE=1 python3 .scripts/actions.py logs-failed $(ACTIONS_REPOS)
+
+actions-logs-all:
+	PYTHONDONTWRITEBYTECODE=1 python3 .scripts/actions.py logs-all $(ACTIONS_REPOS)
+
+actions-rerun:
+	PYTHONDONTWRITEBYTECODE=1 python3 .scripts/actions.py rerun $(ACTIONS_REPOS)
+
+actions-cancel:
+	PYTHONDONTWRITEBYTECODE=1 python3 .scripts/actions.py cancel $(ACTIONS_REPOS)
