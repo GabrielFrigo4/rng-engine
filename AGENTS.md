@@ -1,57 +1,35 @@
 <!-- template:sync -->
 
-# 🤖 AI Agent Briefing
+# Repository Agent Contract
 
-> Diretrizes canônicas, invariantes de engenharia e protocolo operacional para agentes de IA nos repositórios do ecossistema.
+## 1. Postura de Engenharia (Zero-Preguiça)
 
----
+- **Qualidade sobre economia de tokens:** entregue a solução correta e coesa, mesmo que exija refatorar do zero. Nunca pule requisitos por conveniência nem entregue remendos locais ("instale manualmente"): corrija a causa raiz no repositório responsável (`Setup`, `Shell`, `Template`, `Profile` ou este repo).
+- **Proatividade Read-Only, Mutação Escopada:** leia o código real antes de agir (consulte `README.md`, `TODO.md` e `PRINCIPLES.md` sob demanda). Ao resolver a tarefa principal A, reporte defeitos adjacentes B, C e D em um bloco `Achados Adjacentes`, mas edite apenas o escopo aprovado.
+- **Testes Antifrágeis:** teste invariantes, fronteiras, contratos e domínios (matrizes, fuzz determinístico com seed, mutação dirigida). Proibido inflar suítes com casos triviais hardcoded só para simular cobertura.
+- **Localidade de Comportamento:** co-localize specs e metadados junto ao módulo de origem (fonte única de verdade) e gere artefatos derivados automaticamente.
 
-## 🧭 Identidade & Fonte de Contexto
+## 2. Trava de Soberania do Dono (Invioláveis)
 
-Ancore toda decisão na documentação canônica local, consultando nesta ordem:
+- **Bloqueio duro:** proatividade crítica nunca autoriza remover, substituir ou degradar uma decisão arquitetural explícita do dono. Se julgar que uma escolha soberana tem custo alto, preserve-a, exponha o trade-off e exija aprovação explícita antes de alterar.
+- **Invioláveis globais:**
+    1. **Standalone-First & Out-of-the-Box:** o repo funciona isoladamente após `git clone` (permissões no Git Index `0755`/`0644`, `0700`/`0600` em cofres), sem dependências de `.agents/` (`rm -rf .agents` preserva 100% da operação).
+    2. **Zero-Drift (Bancada -> Push -> Produção):** edite apenas na bancada (`$WORKSPACE_DIR` ou repo autônomo); nunca edite clones de runtime ou symlinks de produção.
+    3. **Zero-Hardcoding (_fail-closed_):** proibido fixar versões, releases, hostnames ou caminhos absolutos pessoais (salvo normas formais de especificação ou piso mínimo `Python 3.11+` com resolução dinâmica estilo IFUNC).
+    4. **Zero Comentários Narrativos + Docstrings Formais:** apenas diretivas de sistema e réguas 64/32; docstrings e doc-comments formais em qualquer linguagem são documentação obrigatória de contrato.
+    5. **Sincronia de Docs:** toda mudança arquitetural atualiza o `README.md` afetado e `TODO.md` quando o escopo mudar.
 
-1. [README.md](README.md) — Arquitetura, stack técnica, topologia e comandos do repositório.
-2. [TODO.md](TODO.md) — Status operacional, matriz de cobertura e roadmap.
-3. [PRINCIPLES.md](PRINCIPLES.md) — Os 22 Princípios de Engenharia UNIX e Clean Code.
-4. [CONTRIBUTING.md](CONTRIBUTING.md) — Fluxo Git, commits semânticos e quality gates.
-5. `ENVIRONMENT.md` — Arquitetura federada do ecossistema (quando presente na raiz).
+<!-- template:sync:local:start repo -->
 
----
+## 3. Contrato e Soberanias (Personal Hub)
 
-## 🤝 Protocolo Bidirecional de Esclarecimento
+- **Stack e papel:** Projetos pessoais (gráficos, identidade/portfólio/currículos, laboratórios de sistemas/compiladores, sistemas BSD e ferramentas locais).
+- **Soberanias intocáveis:** Preserva scripts de domínio locais (`.agents/`, `.scripts/` específicos) e isolamento entre linguagens (C/C++, Rust, Python, SvelteKit, Common Lisp, LaTeX).
 
-- **Master -> User:** Toda ambiguidade de escopo, trade-off arquitetural crítico ou risco colateral DEVE ser esclarecido proativamente via `ask_question` antes da execução.
-- **Worker -> Master:** Subagentes devem interromper mutações e escalonar ao orquestrador pai via `send_message` diante de divergência entre plano e código real.
+<!-- template:sync:local:end repo -->
 
----
+## 4. Quality Gates
 
-## ⚠️ Regras Críticas & Invariantes Soberanas
-
-1. **Bancada vs. Produção, Fallback & Zero-Dirty:**
-    - **Resolução da Bancada:** Resolva dinamicamente via `$WORKSPACE_DIR`, raiz do hub ativo (`<dev-hub>`) ou o próprio repositório autônomo quando não houver clone de runtime separado (sem caminho fixo).
-    - **Proibição de Runtime Sujo:** Nunca edite clones de produção diretamente (`~/.local/share/*`, `/usr/local/share/*`, `~/.config/*`, `~/.emacs.d`, `~/.vim`) nem os symlinks `~/.gemini/config/skills` e `~/.gemini/config/rules` (edite fisicamente na bancada do `Profile`).
-    - **Cascata de Fallback:** (a) Existindo bancada local para o componente, edite/valide/comite/envie lá e propague à produção exclusivamente via `git pull` mantendo `git status` 100% limpo (_Zero-Dirty_); (b) Repositórios de projeto independentes já são a própria bancada; (c) Em servidores/containers sem bancada local, edite/comite/envie no clone isolado mantendo o repo limpo; (d) Em caso de dúvida sobre a topologia, pergunte ao usuário via `ask_question` antes de alterar o runtime.
-2. **Hermetismo (`rm -rf .agents`):** Código de produção não depende de `.agents/` nem `skills/`; se removidos, tudo opera com 100% de integridade.
-3. **Invariante Out-of-the-Box (`0755`/`0644`/`0700`/`0600`):** O repo deve funcionar logo após `git clone`, com modos corretos no Git Index e self-healing de permissões em runtime (`0700`/`0600` em cofres e chaves).
-4. **Taxonomia Tripartite de Comentários & Padrões de Código:** Permitidos apenas _Sistema_ e _Estruturais 64/32_ (proibidos comentários explicativos/narrativos em código, configs e blocos de código em Markdowns). Em scripts/Makefiles: `#!/usr/bin/env sh`, `.POSIX: .SILENT:`, UI via `_ui_*`, refatoração Clean-Break sem legado e Boy Scout Rule.
-5. **SO, Transporte VCS & CI Pós-Push (`make actions`):** Execute nativamente nos 7 SOs cidadãos de primeira classe (`Linux`, `FreeBSD`, `Windows`, `macOS`, `OpenBSD`, `NetBSD`, `illumos`) com detecção dinâmica (`uname -s`). Prefira `gh` com fallback SSH no GitHub e paridade Git/Got. Após qualquer `git push`, rode `make actions` (ou `make actions-audit`) para confirmar workflows verdes e `make actions-logs` em falhas; nunca rode `make actions-cancel` no hub logo após push em filhos.
-6. **Propagação Estática Federada (`template:sync` & Híbrido `template:sync:local`):** `make sync-template` no hub `Environment` varre `$WORKSPACE_ROOT` (`..`) para propagar arquivos estáticos a partir de `Template/` (_Single Source of Truth_). Todo arquivo gerenciado carrega `<!-- template:sync -->` ou `# template:sync`; blocos `template:sync:local:start`..`end` (ou `template:sync:local` até EOF) são preservados; remover o marcador congela o arquivo em _opt-out_.
-
----
-
-## 🚀 Comandos Canônicos (Quality Gates)
-
-| Comando       | Finalidade Operacional                                    |
-| :------------ | :-------------------------------------------------------- |
-| `make help`   | Exibe o catálogo interativo de comandos disponíveis       |
-| `make test`   | Executa a suíte automatizada de testes locais             |
-| `make audit`  | Executa auditoria estática de padrões e integridade       |
-| `make format` | Formata código-fonte e documentações com Prettier/linters |
-| `make ci`     | Executa a pipeline local completa de validação integrada  |
-| `make hooks`  | Configura os ganchos Git com permissões canônicas (0755)  |
-
----
-
-## 📖 Referências
-
-- [README.md](README.md) · [TODO.md](TODO.md) · [PRINCIPLES.md](PRINCIPLES.md) · [CONTRIBUTING.md](CONTRIBUTING.md)
+- Antes de encerrar: `make ci` (ou `make test`, `make audit` e `make format`).
+- Pós-push: `make actions` (`make actions-logs` em falhas; nunca `make actions-cancel` no hub após push em filhos).
+- Arquivos com `template:sync` derivam de `Template/`; personalizações locais vivem exclusivamente dentro de `template:sync:local:start`..`end`.

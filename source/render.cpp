@@ -180,7 +180,7 @@ void render_triangle(float r, float g, float b, float a, float x1, float y1, flo
 	glBindBuffer(GL_ARRAY_BUFFER, 0);
 
 	glBindVertexArray(triangle_vao);
-	glDrawArrays(GL_TRIANGLES, 0, 6);
+	glDrawArrays(GL_TRIANGLES, 0, 3);
 	glBindVertexArray(0);
 }
 
@@ -217,6 +217,6 @@ void render_rectangle(float r, float g, float b, float a, float x1, float y1, fl
 	glBindBuffer(GL_ARRAY_BUFFER, 0);
 
 	glBindVertexArray(rectangle_vao);
-	glDrawArrays(GL_TRIANGLES, 0, 6);
+	glDrawArrays(GL_TRIANGLES, 0, 3);
 	glBindVertexArray(0);
 }

@@ -101,7 +101,7 @@ Para assegurar longevidade, determinismo, idempotência e soberania técnica, to
 
 > _O tempo do programador é caro; economize-o em preferência ao tempo da máquina._
 
-- Priorize determinismo de desenvolvimento, velocidade de depuração e interfaces ergonômicas sobre microotimizações prematuras que aumentem a carga cognitiva da engenharia.
+- Priorize determinismo de desenvolvimento, velocidade de depuração e interfaces ergonômicas sobre micro-otimizações prematuras que aumentem a carga cognitiva da engenharia.
 - A automação de tarefas repetitivas, testes estáticos instantâneos e tooling determinístico preservam o recurso mais finito da engenharia: a atenção humana.
 
 ### 14. Regra da Geração (_Rule of Generation_)
@@ -149,7 +149,7 @@ Para assegurar longevidade, determinismo, idempotência e soberania técnica, to
 
 > _Projete cada módulo para ser 100% autossuficiente e tolerante ao isolamento; conecte-o de forma silenciosa e oportuna quando seus pares estiverem presentes._
 
-- **Cidadão de Primeira Classe Isolado:** Qualquer repositório, módulo ou utilitário deve poder ser clonado, compilado e operado de forma isolada, sem exigir a presença obrigatória de outros componentes do ecossistema. A ausência de módulos pares nunca deve gerar falhas, quebras de build ou avisos ruídosos.
+- **Cidadão de Primeira Classe Isolado:** Qualquer repositório, módulo ou utilitário deve poder ser clonado, compilado e operado de forma isolada, sem exigir a presença obrigatória de outros componentes do ecossistema. A ausência de módulos pares nunca deve gerar falhas, quebras de build ou avisos ruidosos.
 - **Sinergia Oportunística Silenciosa:** Se um componente detectar a presença de módulos complementares no ambiente hospedeiro, ele se integra e ativa recursos estendidos de modo transparente e em silêncio.
 - **Reentrância Idempotente:** Operações de inicialização, compilação ou sincronização devem ser repetíveis com segurança a qualquer momento, auto-curando o estado sem intervenção manual.
 
@@ -167,7 +167,7 @@ Para assegurar longevidade, determinismo, idempotência e soberania técnica, to
 
 - **Isolamento entre Fonte e Runtime:** Repositórios de código-fonte são exclusivamente bancadas de desenvolvimento e versionamento. Nenhum arquivo dentro da árvore de desenvolvimento deve ser consumido diretamente por runtimes do sistema sem passar por etapas formais de instalação (`make install`, empacotamento ou deploy determinístico).
 - **Invariante da Produção Imaculada (Zero-Dirty Invariant):** Ambientes de produção e instalações ativas devem permanecer íntegros e limpos. Não crie links simbólicos de dotfiles ou artefatos que apontem para pastas temporárias ou árvores de desenvolvimento em constante mutação.
-- **Ciclo Obrigatório de Propagação:** O fluxo de entrega obedece a um pipeline estrito e auditável: validação local na bancada $\rightarrow$ integração e commit no controle de versão $\rightarrow$ deploy canônico em produção via gerenciador de pacotes, release ou automação soberana.
+- **Ciclo Obrigatório de Propagação:** O fluxo de entrega obedece a um pipeline estrito e auditável: validação local na bancada → integração e commit no controle de versão → deploy canônico em produção via gerenciador de pacotes, release ou automação soberana.
 
 ### 22. Regra da Antifragilidade & Auto-Cura Ativa (_Rule of Antifragility & Active Self-Healing_)
 
@@ -211,13 +211,15 @@ Para assegurar longevidade, determinismo, idempotência e soberania técnica, to
 
 ### 4. Taxonomia Tripartite de Comentários (Regra do Não-Vazamento)
 
-O código adota estritamente três categorias formais de comentários, com banimento absoluto de narrativas óbvias:
+O código adota três categorias formais de comentários, com proibição de narrativas óbvias:
 
 1. **Comentários de Sistema (PERMITIDOS):** Instruções indispensáveis para o sistema operacional, compiladores, interpretadores e linters (ex.: shebangs `#!/usr/bin/env sh`, pragmas `#pragma once`, diretivas `;;; -*- lexical-binding: t -*-`, anotações de linters).
 2. **Comentários Estruturais de 64/32 Colunas (PERMITIDOS):**
     - _Cabeçalho de Topo:_ Exclusivo para as linhas 2 a 4 do arquivo, delimitado por exatamente 64 hífens (`# ----------------------------------------------------------------`).
     - _Seções e Subseções Internas:_ Delimitadores internos usam estritamente réguas de 32 colunas (`### ================================` para seções primárias ou `### --------------------------------` para subseções), com títulos em LETRAS MAIÚSCULAS contidos no limite de 32 caracteres (sem parênteses ou colchetes). Em arquivos `.gitignore`, seções estruturais usam réguas de 64 sinais de igualdade (`# ================================================================`).
-3. **Comentários Explicativos/Narrativos (PROIBIDOS):** É estritamente proibido inserir comentários que parafraseiem o código, expliquem lógica algorítmica óbvia ou atuem como muleta para código confuso. Esta proibição aplica-se a código-fonte, arquivos de configuração e **blocos de código dentro de arquivos Markdown**.
+3. **Comentários Explicativos/Narrativos (PROIBIDOS):** Não insira comentários que parafraseiem o código, expliquem lógica algorítmica óbvia ou atuem como substituto de código claro. Esta proibição aplica-se a código-fonte, arquivos de configuração e **blocos de código dentro de arquivos Markdown**.
+
+- **Documentação Formal de Símbolos (Docstrings e Doc-Comments):** Em qualquer linguagem que separe comentários narrativos de documentação formal (ex.: Python, Lisp/Emacs Lisp, Rust, Zig, Elixir, Julia, Go, JSDoc/TSDoc, Javadoc, Doxygen, C# XML, Ruby YARD), essa documentação não é comentário e permanece permitida no topo do módulo, em tipos e em funções ou métodos.
 
 ### 5. Autoexplicabilidade & Nomenclatura Semântica
 
@@ -241,6 +243,7 @@ O código adota estritamente três categorias formais de comentários, com banim
 
 - Scripts portáveis de automação utilizam interpretador POSIX `sh` com shebang universal `#!/usr/bin/env sh`.
 - Bashismos (`[[ ]]`, `&>`, arrays, diretiva `source`) são banidos em scripts `sh`.
+- Scripts portáveis (`Setup`, hooks e utilitários) evitam `local` para rodar em `dash`, FreeBSD `sh`, NetBSD `sh` e illumos `ksh93`; o `Shell` interativo foca na Classe Ouro (`zsh`, `bash`, FreeBSD `sh`, OpenBSD `ksh`).
 - **Banimento de Octais em Caracteres e Escapes ANSI:** Nunca utilize notação octal base-8 (como o escape octal de `ESC`/`0x1b` ou `SOH`/`0x01`) para caracteres de controle de terminal. Utilize `$'\e'` ou notação hexadecimal (`\x1b`). A notação octal é reservada com exclusividade para permissões POSIX (`chmod 0755`, `chmod 0644`, `umask`).
 
 ### 8. Quoting Defensivo, Redirecionamentos Seguros & Elevação Antifrágil
@@ -283,7 +286,13 @@ O código adota estritamente três categorias formais de comentários, com banim
 
 ### 11. Arquitetura de Propagação de Artefatos Estáticos (Static Template Sync)
 
-- **Fonte Única da Verdade (_Single Source of Truth_):** Arquivos estáticos de governança e tooling transversal (`PRINCIPLES.md`, `CONTRIBUTING.md`, `LICENSE`, `.editorconfig`, `.gitattributes`, `.prettierrc`, `.githooks/*`, `.github/workflows/ci.yml`, `.scripts/audit/*` e `AGENTS.md` uniforme) pertencem centralmente a `Template/` no repositório hub `Environment`. O alvo `make sync-template` percorre propositalmente todo o `$WORKSPACE_ROOT` (`..`) para eliminar deriva entre repositórios federados e autônomos — isso **não** representa vazamento nem acoplamento acidental.
+- **Fonte Única da Verdade (_Single Source of Truth_):** Arquivos estáticos de governança e tooling transversal (`PRINCIPLES.md`, `CONTRIBUTING.md`, `LICENSE`, `.editorconfig`, `.gitattributes`, `.prettierrc`, `.githooks/*`, `.github/workflows/ci.yml`, `.scripts/audit/*`, `.scripts/_compat.py` _opt-in_ e `AGENTS.md` uniforme) pertencem centralmente a `Template/` no repositório hub `Environment`. O alvo `make sync-template` percorre propositalmente todo o `$WORKSPACE_ROOT` (`..`) para eliminar deriva entre repositórios federados e autônomos — isso **não** representa vazamento nem acoplamento acidental.
 - **Cabeçalho Explícito de Sincronização (`template:sync`) & Modo Híbrido (`template:sync:local`):** Cada artefato estático gerenciado declara opt-in explícito em seu cabeçalho (`<!-- template:sync -->` em Markdown; `# template:sync` nas primeiras linhas de scripts, hooks, YAML, `.editorconfig`, `.gitattributes` e `.gitignore`). Blocos locais demarcados com `template:sync:local:start`..`template:sync:local:end` (ou `template:sync:local` até EOF) são preservados e recombinados automaticamente em sincronização híbrida; remover o marcador de cabeçalho congela o arquivo inteiro em regime _opt-out_.
 - **Workflows CI Autocontidos por Repositório:** A replicação completa de `.github/workflows/ci.yml` em cada repositório (em vez de _reusable workflows_ acoplados ao hub) é intencional para garantir soberania individual de CI/CD, execução autônoma em clones isolados e edição centralizada apenas em `Template/`.
 - **Retroalimentação Global:** Qualquer melhoria útil criada em um repositório local pertencente a um arquivo estático deve ser promovida a `Template/` (e propagada via `sync-template`) em vez de permanecer como bifurcação isolada, salvo quando genuinamente específica de domínio.
+
+### 12. Piso de Runtime Python & Aprimoramento Progressivo (Estilo `IFUNC`)
+
+- **Piso Mínimo sem Versão Fixada (`Python 3.11+` stdlib):** Núcleos complexos em Python adotam **`Python 3.11+` apenas com `stdlib`** (zero dependências externas) como contrato mínimo de compatibilidade, sem fixar número de versão na instalação: instaladores e guias resolvem dinamicamente a release estável mais recente do sistema (no macOS, priorizando Homebrew sobre o `/usr/bin/python3` legado) e falham de forma explícita quando o interpretador estiver abaixo do piso.
+- **Aprimoramento Progressivo por Capacidade em Tempo de Execução (Estilo `IFUNC`):** Todo código permanece sintaticamente válido em `3.11+`, sondando primitivas mais novas diretamente no interpretador em execução (como `compression.zstd`, `tarfile` com Zstandard, `tarfile.data_filter` excluindo `3.11.4`, `os.path.isjunction`, `os.process_cpu_count`, `Path.walk`/`copy`/`move`, `frozendict` e _lazy imports_ via `PYTHON_LAZY_IMPORTS=all` e `__lazy_modules__`) com fallback transparente em `3.11`.
+- **Execução Limpa e Propagação _Opt-In_:** Wrappers POSIX invocam Python com `PYTHONDONTWRITEBYTECODE=1`, `PYTHONUTF8=1`, `PYTHONIOENCODING=utf-8`, `PYTHON_LAZY_IMPORTS=all` e `-B`. A camada compartilhada vive em `Template/.scripts/_compat.py` (`# template:sync`) e é propagada via `make sync-template` apenas para repositórios que já declarem o arquivo _opt-in_ (como `Shell/library/_compat.py` e `Setup/common/vm/_compat.py`), preservando repositórios sem runtime Python enxutos e cada repositório 100% autocontido.
