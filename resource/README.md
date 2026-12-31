@@ -1,3 +1,3 @@
 # Resource
 
-Resource of **Space Invaders - GRUB**
+Resource of **RNG Engine**

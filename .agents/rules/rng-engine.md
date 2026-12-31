@@ -1,6 +1,6 @@
 # Regras Canônicas de Domínio & Regras Locais: RNG Engine
 
-> Regras de governança estrita e diretrizes de desenvolvimento para agentes de IA operando no repositório **RNG Engine** (`Personal/Engines/RNG Engine`).
+> Regras de governança estrita e diretrizes de desenvolvimento para agentes de IA operando no repositório **RNG Engine** (`Personal/Graphics/RNG Engine`).
 
 ---
 

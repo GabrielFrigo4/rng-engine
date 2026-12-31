@@ -1,3 +1,3 @@
 # Source
 
-Source Code of **Space Invaders - GRUB**
+Source Code of **RNG Engine**

@@ -1,3 +1,3 @@
 # Assets
 
-Assets of **Space Invaders - GRUB**
+Assets of **RNG Engine**

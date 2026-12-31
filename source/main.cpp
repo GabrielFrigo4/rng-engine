@@ -18,7 +18,7 @@ int main(void)
 	SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 6);
 	SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
 
-	SDL_Window *window = SDL_CreateWindow("Space Invaders - GRUB",
+	SDL_Window *window = SDL_CreateWindow("RNG Engine",
 										  WINDOW_WIDTH,
 										  WINDOW_HEIGHT,
 										  SDL_WINDOW_OPENGL);

@@ -1,3 +1,3 @@
 # Shader
 
-Shader Code of **Space Invaders - GRUB**
+Shader Code of **RNG Engine**
